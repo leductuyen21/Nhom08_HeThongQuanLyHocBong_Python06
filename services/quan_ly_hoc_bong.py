@@ -61,3 +61,40 @@ class QuanLyHocBong:
         for hb in self.danh_sach:
             hb.hien_thi()
             print("------------------------")
+
+    # Tổng quỹ học bổng = tổng (giá trị mỗi suất x số suất)
+    def tong_quy(self):
+        return sum(hb.tong_gia_tri for hb in self.danh_sach)
+
+    def tong_so_suat(self):
+        return sum(hb.so_suat for hb in self.danh_sach)
+
+    # Lọc nhanh cả lớp / cả trường: SV nào đủ điều kiện học bổng này?
+    # Trả về (danh_sach_dat, danh_sach_khong_dat)
+    #   danh_sach_dat       : [(sv, [])]   đã xếp hạng GPA -> ĐRL -> điểm môn
+    #   danh_sach_khong_dat : [(sv, [lý do không đạt])]
+    @staticmethod
+    def loc_sinh_vien(danh_sach_sv, hoc_bong):
+        dat = []
+        khong_dat = []
+
+        for sv in danh_sach_sv:
+            ly_do = hoc_bong.kiem_tra_dieu_kien(
+                sv.gpa, sv.diem_ren_luyen, sv.diem_mon_thap_nhat
+            )
+
+            if ly_do:
+                khong_dat.append((sv, ly_do))
+            else:
+                dat.append((sv, []))
+
+        dat.sort(
+            key=lambda x: (
+                -x[0].gpa,
+                -x[0].diem_ren_luyen,
+                -x[0].diem_mon_thap_nhat,
+                x[0].ma_sv
+            )
+        )
+
+        return dat, khong_dat
